@@ -11,43 +11,31 @@ import Footer from './components/Footer';
 // Pages
 import Home from './pages/Home';
 import TentangKami from './pages/TentangKami';
-import Layanan from './pages/Layanan';
 import Login1 from './pages/Login1';
 import Dashboard from './pages/Dashboard';
 import LupaSandi from './pages/LupaSandi';
 import LayananDashboard from './pages/layananDashboard';
 import RekapAdmin from "./pages/RekapAdmin";
 import EditRekap from './pages/EditRekap';
+import Service from './pages/Service';
+import Invoice from './pages/Invoice';
 
 
 function App() {
 
-  // API Rekap
   useEffect(() => {
-    const GetLayananRekap = async() => {
-      try{
-        const responseRekap = await axios.get('http://localhost:5000/rekap/data');
+    const handleApi = async() => {
+      try {
+        const responseLayanan = await axios.get('http://localhost:3000/layanan');
+        const responseRekap = await axios.get('http://localhost:3000/rekap');
+        console.log(responseLayanan.data);
         console.log(responseRekap.data);
       } catch (error) {
-        console.log('gagal mengambil data API:', error)
-      }
-
-    }
-    GetLayananRekap();
-  }, []);
-
-  // API Layanan
-  useEffect(() => {
-    const GetAPILayanan = async() => {
-      try {
-        const response = await axios.get('http://localhost:3000/layanan/json');
-        console.log(response.data);
-      } catch (error) {
-        console.log('gagal mengambil API:', error);
+        console.log(error);
       }
     }
-    GetAPILayanan();
-  }, []);
+    handleApi();
+  }, [])
 
   return (
     <BrowserRouter>
@@ -58,13 +46,14 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/TentangKami" element={<TentangKami />} />
-            <Route path="/Layanan" element={<Layanan />} />
+            <Route path="/Service" element={<Service />} />
             <Route path="/Login" element={<Login1 />} />
             <Route path="/Dashboard" element={<Dashboard />} />
             <Route path="/LupaSandi" element={<LupaSandi />} />
             <Route path="/layanan/dashboard" element={<LayananDashboard />} />
             <Route path="/layanan/rekap" element={<RekapAdmin />} />
             <Route path="/rekap/edit/:id" element={<EditRekap />} />
+            <Route path="/Invoice" element={<Invoice />} />
           </Routes>
         </main>
 

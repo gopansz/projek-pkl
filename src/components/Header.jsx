@@ -10,7 +10,7 @@ const Header = () => {
   const navItems = [
     { to: "/", label: "Home" },
     { to: "/TentangKami", label: "Tentang Kami" },
-    { to: "/Layanan", label: "Layanan" },
+    { to: "/Service", label: "Layanan" },
     { to: "/Login", label: "Login" },
   ];
 
@@ -19,7 +19,7 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3 flex items-center justify-between">
         {/* Logo */}
         <NavLink to="/" className="flex items-center gap-2">
-          <span className="text-2xl font-extrabold tracking-wide font-serif">
+          <span className="text-2xl font-extrabold tracking-wide">
             LegalKita <span className="text-blue-300">ID</span>
           </span>
         </NavLink>

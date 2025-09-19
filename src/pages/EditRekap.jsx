@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -6,7 +6,52 @@ import Swal from "sweetalert2";
 function EditRekap() {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const [formData, setFormData] = useState(state?.data || {});
+  // Pastikan field sama dengan API dan form utama
+  const [formData, setFormData] = useState({
+    id: "",
+    tanggal: "",
+    nama_perusahaan: "",
+    produk: "",
+    nomor_telefon: "",
+    nama_direktur: "",
+    pic: "",
+    marketing: "",
+    harga_beli: "",
+    harga_jual: "",
+    list_harga: "",
+    dp: "",
+    sisa_pembayaran: "",
+    profit: "",
+    virtual_office: "",
+    harga: "",
+    remarks: "",
+    status_pembayaran: " ",
+  });
+
+  // Isi form dengan data yang akan diedit saat komponen mount
+  useEffect(() => {
+    if (state?.data) {
+      setFormData({
+        id: state.data.id || "",
+        tanggal: state.data.tanggal || "",
+        nama_perusahaan: state.data.nama_perusahaan || "",
+        produk: state.data.produk || "",
+        nomor_telefon: state.data.nomor_telefon || "",
+        nama_direktur: state.data.nama_direktur || "",
+        pic: state.data.pic || "",
+        marketing: state.data.marketing || "",
+        harga_beli: state.data.harga_beli || "",
+        harga_jual: state.data.harga_jual || "",
+        list_harga: state.data.list_harga || "",
+        dp: state.data.dp || "",
+        sisa_pembayaran: state.data.sisa_pembayaran || "",
+        virtual_office: state.data.virtual_office || "",
+        harga: state.data.harga || "",
+        remarks: state.data.remarks || "",
+        status_pembayaran: state.data.status_pembayaran || "",
+      });
+    }
+  }, [state]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -16,10 +61,17 @@ function EditRekap() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.patch(
-        `http://localhost:5000/rekap/data/${formData.id}`,
-        formData
-      );
+      // Pastikan field number dikirim sebagai number
+      const payload = {
+        ...formData,
+        harga_beli: parseInt(formData.harga_beli) || 0,
+        list_harga: parseInt(formData.list_harga) || 0,
+        dp: parseInt(formData.dp) || 0,
+        harga_jual: parseInt(formData.harga_jual) || 0,
+        sisa_pembayaran: parseInt(formData.sisa_pembayaran) || 0,
+        harga: parseInt(formData.harga) || 0,
+      };
+      await axios.patch(`http://localhost:3000/rekap/${formData.id}`, payload);
       Swal.fire("Sukses", "Data berhasil diupdate.", "success");
       navigate("/layanan/rekap");
     } catch (error) {
@@ -32,21 +84,21 @@ function EditRekap() {
       <h2 className="text-xl font-semibold mb-4">Edit Data Rekap</h2>
       <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block">Date</label>
+          <label className="block">Tanggal</label>
           <input
             type="date"
-            name="date"
+            name="tanggal"
             className="w-full border rounded p-2"
-            value={formData.date || ""}
+            value={formData.tanggal}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Product</label>
+          <label className="block">Produk</label>
           <select
-            name="product"
+            name="produk"
             className="w-full border rounded p-2"
-            value={formData.product || ""}
+            value={formData.produk}
             onChange={handleChange}
           >
             <option value="">Pilih Produk</option>
@@ -63,12 +115,12 @@ function EditRekap() {
           </select>
         </div>
         <div>
-          <label className="block">Company Name</label>
+          <label className="block">Nama Perusahaan</label>
           <input
             type="text"
-            name="company_name"
+            name="nama_perusahaan"
             className="w-full border rounded p-2"
-            value={formData.company_name || ""}
+            value={formData.nama_perusahaan}
             onChange={handleChange}
           />
         </div>
@@ -78,17 +130,17 @@ function EditRekap() {
             type="text"
             name="pic"
             className="w-full border rounded p-2"
-            value={formData.pic || ""}
+            value={formData.pic}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Phone Number</label>
+          <label className="block">No HP</label>
           <input
             type="tel"
             name="phone_number"
             className="w-full border rounded p-2"
-            value={formData.phone_number || ""}
+            value={formData.nomor_telefon}
             onChange={handleChange}
           />
         </div>
@@ -98,27 +150,27 @@ function EditRekap() {
             type="text"
             name="marketing"
             className="w-full border rounded p-2"
-            value={formData.marketing || ""}
+            value={formData.marketing}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Buy Price</label>
+          <label className="block">Harga Beli</label>
           <input
             type="number"
             name="buy_price"
             className="w-full border rounded p-2"
-            value={formData.buy_price || ""}
+            value={formData.harga_beli}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Price List</label>
+          <label className="block">List harga</label>
           <input
             type="number"
             name="price_list"
             className="w-full border rounded p-2"
-            value={formData.price_list || ""}
+            value={formData.list_harga}
             onChange={handleChange}
           />
         </div>
@@ -128,32 +180,36 @@ function EditRekap() {
             type="number"
             name="dp"
             className="w-full border rounded p-2"
-            value={formData.dp || ""}
+            value={formData.dp}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Selling Price</label>
+          <label className="block">Harga Penjualan</label>
           <input
             type="number"
             name="selling_price"
             className="w-full border rounded p-2"
-            value={formData.selling_price || ""}
+            value={formData.harga_jual}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Provit</label>
+          <label className="block">Profit</label>
           <input
             type="number"
-            name="provit"
+            name="profit"
             className="w-full border rounded p-2"
             value={
-              formData.selling_price && formData.buy_price
-                ? Math.abs(formData.selling_price - formData.buy_price)
-                : formData.provit || ""
+              formData.harga_jual && formData.harga_beli
+                ? Math.abs(
+                    Number(formData.harga_jual) - Number(formData.harga_beli)
+                  )
+                : ""
             }
             readOnly
+            tabIndex={-1} // Supaya tidak bisa difokuskan dan tidak terkirim ke API
+            style={{ backgroundColor: "#f3f4f6" }} // abu-abu agar jelas readonly
           />
         </div>
         <div>
@@ -162,17 +218,17 @@ function EditRekap() {
             type="number"
             name="sisa_pembayaran"
             className="w-full border rounded p-2"
-            value={formData.sisa_pembayaran || ""}
+            value={formData.sisa_pembayaran}
             onChange={handleChange}
           />
         </div>
         <div>
-          <label className="block">Virtual Office</label>
+          <label className="block">Virtual office</label>
           <input
             type="text"
             name="virtual_office"
             className="w-full border rounded p-2"
-            value={formData.virtual_office || ""}
+            value={formData.virtual_office}
             onChange={handleChange}
             placeholder="Masukkan Virtual Office"
           />
@@ -183,9 +239,19 @@ function EditRekap() {
             type="number"
             name="harga"
             className="w-full border rounded p-2"
-            value={formData.harga || ""}
+            value={formData.harga}
             onChange={handleChange}
             placeholder="Masukkan Harga (Rp.)"
+          />
+        </div>
+        <div>
+          <label className="block">Remarks</label>
+          <input
+            type="text"
+            name="remarks"
+            className="w-full border rounded p-2"
+            value={formData.remarks}
+            onChange={handleChange}
           />
         </div>
         <div>
@@ -194,7 +260,7 @@ function EditRekap() {
             type="text"
             name="nama_direktur"
             className="w-full border rounded p-2"
-            value={formData.nama_direktur || ""}
+            value={formData.nama_direktur}
             onChange={handleChange}
           />
         </div>
@@ -203,12 +269,12 @@ function EditRekap() {
           <select
             name="status_pembayaran"
             className="w-full border rounded p-2"
-            value={formData.status_pembayaran || ""}
+            value={formData.status_pembayaran}
             onChange={handleChange}
           >
             <option value="">Pilih Status</option>
-            <option value="Lunas">Lunas</option>
-            <option value="Belum Lunas">Belum Lunas</option>
+            <option value="lunas">Lunas</option>
+            <option value="belum">Belum Lunas</option>
           </select>
         </div>
         <div className="col-span-2 flex justify-end space-x-4">

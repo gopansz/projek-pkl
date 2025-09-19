@@ -22,7 +22,7 @@ function Home() {
             <h3 className="text-base md:text-lg text-gray-700 mb-6">
               Wujudkan bisnis impian anda dengan LegalKita.Id
             </h3>
-            <Link to="/layanan">
+            <Link to="/Service">
               <button className="bg-blue-900 text-white hover:bg-blue-800 px-8 py-3 rounded-lg font-semibold shadow-lg transition-transform transform hover:scale-105 hover:shadow-xl duration-300">
                 Tentang Layanan Kami
               </button>

@@ -10,13 +10,15 @@ function LayananDashboard() {
     product: "",
     harga: "",
     include: "",
+    list: [], // Tambahkan state untuk list layanan
   });
   const [updateLayananId, setUpdateLayananId] = useState(null);
+  const [listInput, setListInput] = useState(""); // Untuk input list sementara
   const navigate = useNavigate();
 
   const fetchLayanan = async () => {
     try {
-      const response = await axios.get("http://localhost:3000/layanan/json");
+      const response = await axios.get("http://localhost:3000/layanan");
       setLayanan(response.data);
     } catch (error) {
       console.error("Gagal mengambil data API:", error);
@@ -27,15 +29,41 @@ function LayananDashboard() {
     fetchLayanan();
   }, []);
 
+  const handleAddList = () => {
+    if (listInput.trim() !== "") {
+      setNewLayanan({
+        ...newLayanan,
+        list: [...(newLayanan.list || []), listInput.trim()],
+      });
+      setListInput("");
+    }
+  };
+
+  const handleRemoveList = (idx) => {
+    setNewLayanan({
+      ...newLayanan,
+      list: newLayanan.list.filter((_, i) => i !== idx),
+    });
+  };
+
   const handleAddService = async () => {
     if (!newLayanan.product || !newLayanan.include) return;
     try {
+      const layananToSend = {
+        ...newLayanan,
+        include:
+          newLayanan.include +
+          (newLayanan.list && newLayanan.list.length > 0
+            ? "\n• " + newLayanan.list.join("\n• ")
+            : ""),
+      };
       const response = await axios.post(
-        "http://localhost:3000/layanan/json",
-        newLayanan
+        "http://localhost:3000/layanan",
+        layananToSend
       );
       setLayanan([...layanan, response.data]);
-      setNewLayanan({ product: "", harga: "", include: "" });
+      setNewLayanan({ product: "", harga: "", include: "", list: [] });
+      setListInput("");
     } catch (error) {
       console.error("Gagal menambahkan layanan:", error);
     }
@@ -43,7 +71,7 @@ function LayananDashboard() {
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`http://localhost:3000/layanan/json/${id}`);
+      await axios.delete(`http://localhost:3000/layanan/${id}`);
       setLayanan(layanan.filter((s) => s.id !== id));
     } catch (error) {
       console.error("Gagal menghapus layanan:", error);
@@ -55,24 +83,33 @@ function LayananDashboard() {
       product: layanan.product,
       harga: layanan.harga,
       include: layanan.include,
+      list: [],
     });
     setUpdateLayananId(layanan.id);
   };
 
   const handleUpdate = async () => {
     try {
-      const updated = { ...newLayanan };
+      const layananToSend = {
+        ...newLayanan,
+        include:
+          newLayanan.include +
+          (newLayanan.list && newLayanan.list.length > 0
+            ? "\n• " + newLayanan.list.join("\n• ")
+            : ""),
+      };
       await axios.patch(
-        `http://localhost:3000/layanan/json/${updateLayananId}`,
-        updated
+        `http://localhost:3000/layanan/${updateLayananId}`,
+        layananToSend
       );
       setLayanan(
         layanan.map((s) =>
-          s.id === Number(updateLayananId) ? { ...s, ...updated } : s
+          s.id === Number(updateLayananId) ? { ...s, ...layananToSend } : s
         )
       );
       setUpdateLayananId(null);
-      setNewLayanan({ product: "", harga: "", include: "" });
+      setNewLayanan({ product: "", harga: "", include: "", list: [] });
+      setListInput("");
     } catch (error) {
       console.error("Gagal memperbarui layanan:", error);
     }
@@ -106,29 +143,41 @@ function LayananDashboard() {
     <div className="h-screen flex overflow-hidden bg-gray-100">
       {/* Sidebar */}
       <aside
-        className={`fixed md:relative z-30 w-64 bg-white shadow-xl transition-transform duration-300 ease-in-out transform 
-      ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+        className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+        md:translate-x-0 md:static md:inset-0 h-screen`} // Tambahkan ini
       >
-        <div className="flex items-center justify-between p-4 bg-blue-700 text-white">
+        <div className="flex items-center justify-between p-4 bg-blue-800 text-white">
           <h1 className="text-lg font-bold">Admin Panel</h1>
           <button className="md:hidden" onClick={() => setSidebarOpen(false)}>
             ✕
           </button>
         </div>
-        <nav className="px-4 py-6 space-y-3">
-          <NavLink to="/dashboard" className={navLinkClass}>
-            📊 Dashboard
-          </NavLink>
-          <NavLink to="/layanan/dashboard" className={navLinkClass}>
-            🛠️ Layanan
-          </NavLink>
-          <NavLink
-            to="/layanan/rekap"
-            state={{ layanan }}
-            className={navLinkClass}
-          >
-            📋 Rekap
-          </NavLink>
+
+        <nav className="flex flex-col flex-1 px-4 py-6 justify-between">
+          <div className="space-y-3">
+            <NavLink to="/dashboard" className={navLinkClass}>
+              📊 Dashboard
+            </NavLink>
+            <NavLink to="/layanan/dashboard" className={navLinkClass}>
+              🛠️ Layanan
+            </NavLink>
+            <NavLink to="/layanan/rekap" className={navLinkClass}>
+              📋 Rekap
+            </NavLink>
+            <NavLink to="/invoice" className={navLinkClass}>
+              🧾 Invoice
+            </NavLink>
+          </div>
+
+          <div className="pt-4">
+            <button
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition w-full"
+              onClick={handleLogOut}
+            >
+              Logout
+            </button>
+          </div>
         </nav>
       </aside>
 
@@ -152,12 +201,6 @@ function LayananDashboard() {
           <h2 className="text-xl font-semibold text-gray-800">
             Manajemen Layanan
           </h2>
-          <button
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition"
-            onClick={handleLogOut}
-          >
-            Logout
-          </button>
         </header>
 
         {/* Main */}
@@ -195,10 +238,51 @@ function LayananDashboard() {
                   setNewLayanan({ ...newLayanan, include: e.target.value })
                 }
               />
+              {/* Input List Layanan */}
+              <div className="md:col-span-2">
+                <label className="block text-gray-700 mb-1">
+                  List Fitur/Poin Layanan
+                </label>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    placeholder="Tambah poin layanan"
+                    className="border border-gray-300 rounded-xl px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    value={listInput}
+                    onChange={(e) => setListInput(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddList}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition cursor-pointer"
+                  >
+                    Tambah
+                  </button>
+                </div>
+                {/* Tampilkan list */}
+                <ul className="list-disc pl-6">
+                  {newLayanan.list &&
+                    newLayanan.list.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-center justify-between cursor-pointer "
+                      >
+                        <span>{item}</span>
+                        <button
+                          type="button"
+                          className="ml-2 text-red-500 hover:text-red-700 cursor-pointer "
+                          onClick={() => handleRemoveList(idx)}
+                        >
+                          Hapus
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             </div>
             <button
               onClick={updateLayananId ? handleUpdate : handleAddService}
-              className="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-xl transition"
+              className="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-xl transition cursor-pointer"
             >
               {updateLayananId ? "Update Layanan" : "Tambah Layanan"}
             </button>

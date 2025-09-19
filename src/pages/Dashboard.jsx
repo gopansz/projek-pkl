@@ -11,7 +11,7 @@ function Dashboard() {
   useEffect(() => {
     const GetApiDashboard = async () => {
       try {
-        const response = await axios.get("http://localhost:3000/layanan/json");
+        const response = await axios.get("http://localhost:3000/layanan");
         setLayanan(response.data);
       } catch (error) {
         console.error("Gagal mengambil API:", error);
@@ -59,24 +59,39 @@ function Dashboard() {
       <aside
         className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-        md:translate-x-0 md:static md:inset-0`}
+        md:translate-x-0 md:static md:inset-0 h-screen`} // Tambahkan ini
       >
-        <div className="flex items-center justify-between p-4 bg-blue-900 text-white">
-          <h1 className="text-lg font-bold">Admin Panel</h1>
+        <div className="flex items-center justify-between p-4 bg-blue-800 text-white">
+          <h1 className="text-lg font-bold">Welcome Admin</h1>
           <button className="md:hidden" onClick={() => setSidebarOpen(false)}>
             ✕
           </button>
         </div>
-        <nav className="px-4 py-6 space-y-3">
-          <NavLink to="/dashboard" className={navLinkClass}>
-            📊 Dashboard
-          </NavLink>
-          <NavLink to="/layanan/dashboard" className={navLinkClass}>
-            🛠️ Layanan
-          </NavLink>
-          <NavLink to="/layanan/rekap" className={navLinkClass}>
-            📋 Rekap
-          </NavLink>
+
+        <nav className="flex flex-col flex-1 px-4 py-6 justify-between">
+          <div className="space-y-3">
+            <NavLink to="/dashboard" className={navLinkClass}>
+              📊 Dashboard
+            </NavLink>
+            <NavLink to="/layanan/dashboard" className={navLinkClass}>
+              🛠️ Layanan
+            </NavLink>
+            <NavLink to="/layanan/rekap" className={navLinkClass}>
+              📋 Rekap
+            </NavLink>
+            <NavLink to="/invoice" className={navLinkClass}>
+              🧾 Invoice
+            </NavLink>
+          </div>
+
+          <div className="pt-4">
+            <button
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition w-full"
+              onClick={handleLogOut}
+            >
+              Logout
+            </button>
+          </div>
         </nav>
       </aside>
 
@@ -99,12 +114,6 @@ function Dashboard() {
             ☰
           </button>
           <h2 className="text-xl font-semibold">Dashboard</h2>
-          <button
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition"
-            onClick={handleLogOut}
-          >
-            Logout
-          </button>
         </header>
 
         {/* Content */}

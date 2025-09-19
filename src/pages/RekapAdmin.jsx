@@ -16,22 +16,23 @@ export default function RekapAdmin() {
 
   const [formData, setFormData] = useState({
     id: null,
-    date: "",
-    product: "",
-    company_name: "",
-    pic: "",
-    phone_number: "",
-    marketing: "",
-    buy_price: "",
-    price_list: "",
-    dp: "",
-    selling_price: "",
-    provit: "",
-    sisa_pembayaran: "",
-    virtual_office: "",
-    remarks: "",
+    tanggal: "",
+    nama_perusahaan: "",
+    produk: "",
+    nomor_telefon: "",
     nama_direktur: "",
-    status_pembayaran: "",
+    pic: "",
+    marketing: "",
+    harga_beli: "",
+    harga_jual: "",
+    list_harga: "",
+    dp: "",
+    sisa_pembayaran: "",
+    profit: "",
+    virtual_office: "",
+    harga: "",
+    remarks: "",
+    status_pembayaran: " ",
   });
 
   const HandleEdit = (item) => {
@@ -50,7 +51,7 @@ export default function RekapAdmin() {
 
     if (result.isConfirmed) {
       try {
-        await axios.delete(`http://localhost:5000/rekap/data/${id}`);
+        await axios.delete(`http://localhost:3000/rekap/${id}`);
         setRekap(rekap.filter((item) => item.id !== id));
         Swal.fire("Berhasil!", "Data berhasil dihapus.", "success");
       } catch (error) {
@@ -80,46 +81,46 @@ export default function RekapAdmin() {
       head: [
         [
           "No",
-          "Date",
+          "Tanggal",
+          "Nama perusahaan",
           "Produk",
-          "Company Name",
-          "PIC",
-          "Telefon",
+          "Nomor telefon",
+          "Nama direktur",
+          "Pic",
           "Marketing",
           "Harga beli",
-          "List harga",
-          "DP",
           "Harga jual",
-          "Profit", // Tambahkan kolom Profit
-          "Status Pembayaran",
-          "VO",
+          "List harga",
+          "Dp",
+          "Sisa pembayaran",
+          "Profit",
+          "Virtual_office",
           "Harga",
           "Remarks",
-          "Nama Direktur",
-          "Status Pembayaran",
+          "Status pembayaran",
         ],
       ],
       body: filteredRekap.map((item, index) => {
         const profit =
-          (parseInt(item.selling_price) || 0) - (parseInt(item.buy_price) || 0); // Hitung profit
+          (parseInt(item.harga_jual) || 0) - (parseInt(item.harga_beli) || 0); // Hitung profit
         return [
           index + 1,
-          item.date || "-",
-          item.product || "-",
-          item.company_name || "-",
+          item.tanggal || "-",
+          item.nama_perusahaan || "-",
+          item.produk || "-",
+          item.nomor_telefon || "-",
+          item.nama_direktur || "-",
           item.pic || "-",
-          item.phone_number || "-",
-          item.marketing || "-",
-          formatCurrency(item.buy_price) || "-",
-          formatCurrency(item.price_list) || "-",
+          formatCurrency(item.marketing) || "-",
+          formatCurrency(item.harga_beli) || "-",
+          formatCurrency(item.harga_jual) || "-",
+          formatCurrency(item.list_harga) || "-",
           formatCurrency(item.dp) || "-",
-          formatCurrency(item.selling_price) || "-",
-          formatCurrency(profit) || "-", // Tambahkan profit ke tabel
-          item.status_pembayaran || "-",
+          formatCurrency(item.sisa_pembayaran) || "-",
+          formatCurrency(profit) || "-",
           item.virtual_office || "-",
           formatCurrency(item.harga) || "-",
           item.remarks || "-",
-          item.nama_direktur || "-",
           item.status_pembayaran || "-",
         ];
       }),
@@ -198,27 +199,27 @@ export default function RekapAdmin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // Hitung profit berdasarkan buy_price dan selling_price
+      // Hitung profit berdasarkan harga_beli dan harga_jual
       const profit =
-        (parseInt(formData.selling_price) || 0) -
-        (parseInt(formData.buy_price) || 0);
+        (parseInt(formData.harga_jual) || 0) -
+        (parseInt(formData.harga_beli) || 0);
 
-      // Pastikan data harga dikonversi menjadi integer sebelum dikirim
+      // Data yang dikirim ke API
       const parsedFormData = {
         ...formData,
-        buy_price: parseInt(formData.buy_price) || 0,
-        price_list: parseInt(formData.price_list) || 0,
+        harga_beli: parseInt(formData.harga_beli) || 0,
+        list_harga: parseInt(formData.list_harga) || 0,
         dp: parseInt(formData.dp) || 0,
-        selling_price: parseInt(formData.selling_price) || 0,
-        provit: profit, // Masukkan hasil perhitungan profit
+        harga_jual: parseInt(formData.harga_jual) || 0,
+        profit: profit,
         sisa_pembayaran: parseInt(formData.sisa_pembayaran) || 0,
         harga: parseInt(formData.harga) || 0,
       };
 
       if (formData.id) {
         // UPDATE
-        await axios.put(
-          `http://localhost:5000/rekap/data/${formData.id}`,
+        await axios.patch(
+          `http://localhost:3000/rekap/${formData.id}`,
           parsedFormData
         );
         setRekap((prev) =>
@@ -228,7 +229,7 @@ export default function RekapAdmin() {
       } else {
         // TAMBAH
         const response = await axios.post(
-          "http://localhost:5000/rekap/data",
+          "http://localhost:3000/rekap",
           parsedFormData
         );
         setRekap([...rekap, response.data]);
@@ -239,22 +240,23 @@ export default function RekapAdmin() {
       setIsOpen(false);
       setFormData({
         id: null,
-        date: "",
-        product: "",
-        company_name: "",
-        pic: "",
-        phone_number: "",
-        marketing: "",
-        buy_price: "",
-        price_list: "",
-        dp: "",
-        selling_price: "",
-        provit: "",
-        sisa_pembayaran: "",
-        virtual_office: "",
-        remarks: "",
+        tanggal: "",
+        nama_perusahaan: "",
+        produk: "",
+        nomor_telefon: "",
         nama_direktur: "",
-        status_pembayaran: "",
+        pic: "",
+        marketing: "",
+        harga_beli: "",
+        harga_jual: "",
+        list_harga: "",
+        dp: "",
+        sisa_pembayaran: "",
+        profit: "",
+        virtual_office: "",
+        harga: "",
+        remarks: "",
+        status_pembayaran: " ",
       });
     } catch (error) {
       Swal.fire("Gagal", "Terjadi kesalahan saat menyimpan.", error);
@@ -265,7 +267,7 @@ export default function RekapAdmin() {
     const DataApiRekap = async () => {
       try {
         const responseDataRekap = await axios.get(
-          "http://localhost:5000/rekap/data"
+          "http://localhost:3000/rekap"
         );
         setRekap(responseDataRekap.data);
         setFilteredRekap(responseDataRekap.data); // Set data awal ke filteredRekap
@@ -322,29 +324,41 @@ export default function RekapAdmin() {
       ></div>
 
       <aside
-        className={`bg-white w-64 shadow-lg h-full md:block ${
-          sidebarOpen ? "block" : "hidden"
-        } fixed md:relative z-50`}
+        className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out
+       ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+       md:translate-x-0 md:static md:inset-0 h-screen`} // Tambahkan ini
       >
-        <div className="flex items-center justify-between px-4 py-4 bg-blue-800 text-white">
-          <h1 className="text-lg font-bold">Welcome, Admin</h1>
-          <button
-            className="md:hidden text-xl"
-            onClick={() => setSidebarOpen(false)}
-          >
+        <div className="flex items-center justify-between p-4 bg-blue-800 text-white">
+          <h1 className="text-lg font-bold">Admin Panel</h1>
+          <button className="md:hidden" onClick={() => setSidebarOpen(false)}>
             ✕
           </button>
         </div>
-        <nav className="p-4 space-y-2">
-          <NavLink to="/dashboard" className={navLinkClass}>
-            📊 Dashboard
-          </NavLink>
-          <NavLink to="/layanan/dashboard" className={navLinkClass}>
-            🛠️ Layanan
-          </NavLink>
-          <NavLink to="/layanan/rekap" className={navLinkClass}>
-            📋 Rekap
-          </NavLink>
+
+        <nav className="flex flex-col flex-1 px-4 py-6 justify-between">
+          <div className="space-y-3">
+            <NavLink to="/dashboard" className={navLinkClass}>
+              📊 Dashboard
+            </NavLink>
+            <NavLink to="/layanan/dashboard" className={navLinkClass}>
+              🛠️ Layanan
+            </NavLink>
+            <NavLink to="/layanan/rekap" className={navLinkClass}>
+              📋 Rekap
+            </NavLink>
+            <NavLink to="/invoice" className={navLinkClass}>
+              🧾 Invoice
+            </NavLink>
+          </div>
+
+          <div className="pt-4">
+            <button
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition w-full"
+              onClick={handleLogOut}
+            >
+              Logout
+            </button>
+          </div>
         </nav>
       </aside>
 
@@ -358,13 +372,7 @@ export default function RekapAdmin() {
           >
             ☰
           </button>
-          <h2 className="text-xl font-semibold text-gray-800">📋 Rekap</h2>
-          <button
-            className="bg-red-600 px-4 py-2 rounded hover:bg-red-700 text-white"
-            onClick={handleLogOut}
-          >
-            Logout
-          </button>
+          <h2 className="text-xl font-semibold text-gray-800">Rekap</h2>
         </header>
 
         {/* Form  & Search */}
@@ -383,13 +391,13 @@ export default function RekapAdmin() {
               </div>
               <button
                 onClick={toggleForm}
-                className="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700"
+                className="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 cursor-pointer"
               >
                 Tambah Data
               </button>
               <button
                 onClick={handleDownloadAndPrintPdf}
-                className="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700"
+                className="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700 cursor-pointer"
               >
                 Download Rekap
               </button>
@@ -402,21 +410,33 @@ export default function RekapAdmin() {
                   className="grid grid-cols-2 gap-4"
                 >
                   <div>
-                    <label className="block">Date</label>
+                    <label className="block">Tanggal</label>
                     <input
                       type="date"
-                      name="date"
+                      name="tanggal"
                       className="w-full border rounded p-2"
-                      value={formData.date}
+                      value={formData.tanggal}
                       onChange={handleChange}
                     />
                   </div>
+
                   <div>
-                    <label className="block">Product</label>
-                    <select
-                      name="product"
+                    <label className="block">Nama Perusahaan</label>
+                    <input
+                      name="nama_perusahaan"
+                      type="text"
                       className="w-full border rounded p-2"
-                      value={formData.product}
+                      value={formData.nama_perusahaan}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block">Produk</label>
+                    <select
+                      name="produk"
+                      className="w-full border rounded p-2"
+                      value={formData.produk}
                       onChange={handleChange}
                     >
                       <option value="">Pilih Produk</option>
@@ -432,15 +452,27 @@ export default function RekapAdmin() {
                   </div>
 
                   <div>
-                    <label className="block">Company Name</label>
+                    <label className="block">Nomor Telefon</label>
                     <input
-                      name="company_name"
+                      name="nomor_telefon"
                       type="text"
                       className="w-full border rounded p-2"
-                      value={formData.company_name}
+                      value={formData.nomor_telefon}
                       onChange={handleChange}
                     />
                   </div>
+
+                  <div className="col-span-2">
+                    <label className="block">Nama Direktur</label>
+                    <input
+                      name="nama_direktur"
+                      type="text"
+                      className="w-full border rounded p-2"
+                      value={formData.nama_direktur}
+                      onChange={handleChange}
+                    />
+                  </div>
+
                   <div>
                     <label className="block">PIC</label>
                     <input
@@ -453,16 +485,6 @@ export default function RekapAdmin() {
                   </div>
 
                   <div>
-                    <label className="block">Phone Number</label>
-                    <input
-                      name="phone_number"
-                      type="tel"
-                      className="w-full border rounded p-2"
-                      value={formData.phone_number}
-                      onChange={handleChange}
-                    />
-                  </div>
-                  <div>
                     <label className="block">Marketing</label>
                     <input
                       name="marketing"
@@ -474,23 +496,36 @@ export default function RekapAdmin() {
                   </div>
 
                   <div>
-                    <label className="block">Buy Price</label>
+                    <label className="block">Harga beli</label>
                     <input
-                      name="buy_price"
+                      name="harga_beli"
                       type="number"
                       className="w-full border rounded p-2"
-                      value={formData.buy_price}
+                      value={formData.harga_beli}
                       onChange={handleChange}
                       placeholder="Rp."
                     />
                   </div>
+
                   <div>
-                    <label className="block">Price List</label>
+                    <label className="block">Harga jual</label>
                     <input
-                      name="price_list"
+                      name="harga_jual"
                       type="number"
                       className="w-full border rounded p-2"
-                      value={formData.price_list}
+                      value={formData.harga_jual}
+                      onChange={handleChange}
+                      placeholder="Rp."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block">List harga</label>
+                    <input
+                      name="list_harga"
+                      type="number"
+                      className="w-full border rounded p-2"
+                      value={formData.list_harga}
                       onChange={handleChange}
                       placeholder="Rp."
                     />
@@ -507,13 +542,14 @@ export default function RekapAdmin() {
                       placeholder="Rp."
                     />
                   </div>
+
                   <div>
-                    <label className="block">Selling Price</label>
+                    <label className="block">Sisa Pembayaran</label>
                     <input
-                      name="selling_price"
+                      name="sisa_pembayaran"
                       type="number"
                       className="w-full border rounded p-2"
-                      value={formData.selling_price}
+                      value={formData.sisa_pembayaran}
                       onChange={handleChange}
                       placeholder="Rp."
                     />
@@ -568,17 +604,6 @@ export default function RekapAdmin() {
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block">Nama Direktur</label>
-                    <input
-                      name="nama_direktur"
-                      type="text"
-                      className="w-full border rounded p-2"
-                      value={formData.nama_direktur}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="col-span-2">
                     <label className="block">Status Pembayaran</label>
                     <select
                       name="status_pembayaran"
@@ -596,13 +621,13 @@ export default function RekapAdmin() {
                     <button
                       type="button"
                       onClick={toggleForm}
-                      className="bg-gray-400 text-white px-4 py-2 rounded-xl hover:bg-gray-500"
+                      className="bg-gray-400 text-white px-4 py-2 rounded-xl hover:bg-gray-500 cursor-pointer"
                     >
                       Batal
                     </button>
                     <button
                       type="submit"
-                      className="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700"
+                      className="bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700 cursor-pointer"
                     >
                       Simpan
                     </button>
@@ -620,19 +645,19 @@ export default function RekapAdmin() {
               <thead className="bg-blue-600 text-white">
                 <tr>
                   <th className="py-2 px-3 border-b">No</th>
-                  <th className="py-2 px-3 border-b">Date</th>
-                  <th className="py-2 px-3 border-b">Product</th>
-                  <th className="py-2 px-3 border-b">Company Name</th>
-                  <th className="py-2 px-3 border-b">PIC</th>
+                  <th className="py-2 px-3 border-b">Tanggal</th>
+                  <th className="py-2 px-3 border-b">Nama Perusahaan</th>
+                  <th className="py-2 px-3 border-b">Produk</th>
+                  <th className="py-2 px-3 border-b">Nomor telefon</th>
                   <th className="py-2 px-3 border-b">Director</th>
-                  <th className="py-2 px-3 border-b">Phone</th>
+                  <th className="py-2 px-3 border-b">Pic</th>
                   <th className="py-2 px-3 border-b">Marketing</th>
-                  <th className="py-2 px-3 border-b">Buy Price</th>
-                  <th className="py-2 px-3 border-b">Price List</th>
-                  <th className="py-2 px-3 border-b">DP</th>
-                  <th className="py-2 px-3 border-b">Selling Price</th>
+                  <th className="py-2 px-3 border-b">Harga beli</th>
+                  <th className="py-2 px-3 border-b">Harga jual</th>
+                  <th className="py-2 px-3 border-b">List harga</th>
+                  <th className="py-2 px-3 border-b">Dp</th>
+                  <th className="py-2 px-3 border-b">Sisa Pembayaran</th>
                   <th className="py-2 px-3 border-b">Profit</th>
-                  <th className="py-2 px-3 border-b">Remaining</th>
                   <th className="py-2 px-3 border-b">Visual Office</th>
                   <th className="py-2 px-3 border-b">Harga</th>
                   <th className="py-2 px-3 border-b">Remarks</th>
@@ -644,8 +669,8 @@ export default function RekapAdmin() {
                 {filteredRekap.length > 0 ? (
                   filteredRekap.map((item, index) => {
                     const profit = Math.abs(
-                      (parseInt(item.selling_price) || 0) -
-                        (parseInt(item.buy_price) || 0)
+                      (parseInt(item.harga_jual) || 0) -
+                        (parseInt(item.harga_beli) || 0)
                     ); // Hitung profit dengan nilai absolut
                     return (
                       <tr
@@ -653,34 +678,34 @@ export default function RekapAdmin() {
                         className="hover:bg-gray-100 transition duration-200"
                       >
                         <td className="py-1 px-3 border-b">{index + 1}</td>
-                        <td className="py-1 px-3 border-b">{item.date}</td>
-                        <td className="py-1 px-3 border-b">{item.product}</td>
+                        <td className="py-1 px-3 border-b">{item.tanggal}</td>
                         <td className="py-1 px-3 border-b">
-                          {item.company_name}
+                          {item.nama_perusahaan}
                         </td>
-                        <td className="py-1 px-3 border-b">{item.pic}</td>
+                        <td className="py-1 px-3 border-b">{item.produk}</td>
+                        <td className="py-1 px-3 border-b">
+                          {item.nomor_telefon}
+                        </td>
                         <td className="py-1 px-3 border-b">
                           {item.nama_direktur}
                         </td>
-                        <td className="py-1 px-3 border-b">
-                          {item.phone_number}
-                        </td>
+                        <td className="py-1 px-3 border-b">{item.pic}</td>
                         <td className="py-1 px-3 border-b">{item.marketing}</td>
                         <td className="py-1 px-3 border-b">
-                          Rp.{item.buy_price}
+                          Rp.{item.harga_beli}
                         </td>
                         <td className="py-1 px-3 border-b">
-                          Rp.{item.price_list}
+                          Rp.{item.harga_jual}
+                        </td>
+                        <td className="py-1 px-3 border-b">
+                          Rp.{item.list_harga}
                         </td>
                         <td className="py-1 px-3 border-b">Rp.{item.dp}</td>
                         <td className="py-1 px-3 border-b">
-                          Rp.{item.selling_price}
-                        </td>
-                        <td className="py-1 px-3 border-b">Rp.{profit}</td>{" "}
-                        {/* Tampilkan profit */}
-                        <td className="py-1 px-3 border-b">
                           Rp.{item.sisa_pembayaran}
                         </td>
+                        <td className="py-1 px-3 border-b">Rp.{profit}</td>
+                        {""}
                         <td className="py-1 px-3 border-b">
                           {item.virtual_office}
                         </td>
@@ -693,13 +718,13 @@ export default function RekapAdmin() {
                           <div className="flex flex-wrap gap-2 justify-start">
                             <button
                               onClick={() => HandleEdit(item)}
-                              className="bg-yellow-400 text-white px-2 py-1 rounded hover:bg-yellow-500 text-xs"
+                              className="bg-yellow-400 text-white px-2 py-1 rounded hover:bg-yellow-500 text-xs cursor-pointer"
                             >
                               Edit
                             </button>
                             <button
                               onClick={() => handleDelete(item.id)}
-                              className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 text-xs"
+                              className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 text-x cursor-pointer"
                             >
                               Hapus
                             </button>
